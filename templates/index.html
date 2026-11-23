@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analizador de seguridad QR</title>
+
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172033;
+            background: #f3f6fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px 16px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+            font-size: clamp(1.7rem, 5vw, 2.3rem);
+        }
+
+        header p {
+            color: #5c667a;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: white;
+            padding: 26px;
+            border-radius: 14px;
+            border: 1px solid #e0e6ef;
+            box-shadow: 0 8px 24px rgba(20, 35, 60, 0.06);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            border: 1px dashed #aab6c8;
+            border-radius: 8px;
+            background: #f8faff;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            border: 0;
+            border-radius: 8px;
+            background: #174ea6;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #123d82;
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #8bb8ff;
+            outline-offset: 3px;
+        }
+
+        .aviso {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff8e6;
+            color: #704d00;
+            line-height: 1.5;
+            font-size: 0.92rem;
+        }
+
+        .mensaje {
+            margin-bottom: 18px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #eef4ff;
+            overflow-wrap: anywhere;
+        }
+
+        .resultado {
+            margin-top: 22px;
+        }
+
+        .resultado h2 {
+            font-size: 1.25rem;
+        }
+
+        .estado {
+            padding: 14px;
+            border-radius: 8px;
+            background: #f0f3f8;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .indicadores li {
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .nota {
+            color: #5c667a;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        footer {
+            margin-top: 22px;
+            text-align: center;
+            color: #697386;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+<main class="contenedor">
+    <header>
+        <h1>Analizador de seguridad QR</h1>
+        <p>
+            Examina códigos QR para identificar indicadores
+            potencialmente sospechosos antes de visitar su destino.
+        </p>
+    </header>
+
+    <section class="panel">
+        {% if error %}
+            <div class="mensaje" role="alert">
+                <strong>No se pudo completar el análisis.</strong>
+                <p>{{ error }}</p>
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('analizar') }}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <label for="imagen">Selecciona una imagen QR</label>
+
+            <input
+                type="file"
+                id="imagen"
+                name="imagen"
+                accept="image/png,image/jpeg,image/webp"
+                required
+            >
+
+            <button type="submit">Analizar código QR</button>
+        </form>
+
+        <div class="aviso">
+            Por seguridad, el sistema analizará el contenido extraído
+            sin abrir automáticamente el enlace. No subas imágenes
+            que contengan información privada.
+        </div>
+
+        {% if resultado %}
+        <section class="resultado" aria-live="polite">
+            <h2>Resultado del análisis</h2>
+
+            <p><strong>Contenido extraído:</strong></p>
+            <div class="estado">{{ resultado.url }}</div>
+
+            <p><strong>Evaluación:</strong></p>
+            <div class="estado">{{ resultado.nivel_riesgo }}</div>
+
+            <p><strong>Indicadores detectados:</strong></p>
+
+            {% if resultado.indicadores %}
+                <ul class="indicadores">
+                    {% for indicador in resultado.indicadores %}
+                        <li>{{ indicador }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No se detectaron indicadores según las reglas configuradas.</p>
+            {% endif %}
+
+            <p class="nota">
+                Este resultado no garantiza que el destino sea seguro.
+                Las reglas actuales pueden no detectar amenazas nuevas
+                o sofisticadas.
+            </p>
+        </section>
+        {% endif %}
+    </section>
+
+    <footer>
+        Proyecto académico de ciberseguridad · Analizador de códigos QR
+    </footer>
+</main>
+</body>
+</html>
