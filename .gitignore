@@ -1,0 +1,29 @@
+
+# Entorno virtual de Python
+.venv/
+
+# Configuración local del IDE
+.idea/
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+
+# Registros y evidencias locales
+logs/
+evidencias/
+
+# Archivos locales de Flask
+instance/
+
+# Archivos de configuración local
+.env
+.env.*
+!.env.example
+
+# Archivos temporales
+*.tmp
+*.bak
+
+# Imagen temporal de prueba
+archivo.png
