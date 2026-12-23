@@ -1,0 +1,11 @@
+
+{
+    "version": "1.0",
+    "dominios": [
+        "bit.ly",
+        "tinyurl.com",
+        "t.co",
+        "goo.gl",
+        "qr.fm"
+    ]
+}

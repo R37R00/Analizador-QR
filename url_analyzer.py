@@ -2,6 +2,7 @@
 import ipaddress
 import re
 from urllib.parse import urlsplit
+from shortener_config import cargar_acortadores
 
 
 def analizar_url(url: str) -> dict:
@@ -42,6 +43,38 @@ def analizar_url(url: str) -> dict:
             )
         else:
             host = partes.hostname.lower()
+
+            # Revisar si el dominio está en la configuración local.
+            dominios_acortadores = cargar_acortadores()
+
+            es_acortador_conocido = any(
+                host == dominio or host.endswith("." + dominio)
+                for dominio in dominios_acortadores
+            )
+
+            if es_acortador_conocido:
+                indicadores.append(
+                    "El dominio pertenece a un acortador de URL conocido; "
+                    "el destino final requiere revisión."
+                )
+
+            # Heurística: ruta muy corta en un dominio no reconocido.
+            segmentos = [
+                segmento
+                for segmento in partes.path.split("/")
+                if segmento
+            ]
+
+            if (
+                not es_acortador_conocido
+                and len(segmentos) == 1
+                and 1 <= len(segmentos[0]) <= 8
+                and not partes.query
+            ):
+                indicadores.append(
+                    "La URL tiene una ruta corta que podría corresponder "
+                    "a un enlace abreviado; requiere revisión manual."
+                )
 
             # Detectar direcciones IP utilizadas como destino.
             try:
